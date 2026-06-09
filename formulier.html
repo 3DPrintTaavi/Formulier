@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Print Aanvraag</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f3; color: #1a1a1a; line-height: 1.6; padding: 1.5rem 1rem; }
+  .page { max-width: 640px; margin: 0 auto; }
+  header { margin-bottom: 2rem; text-align: center; }
+  header h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 0.4rem; color: #111827; }
+  header p { font-size: 0.9rem; color: #6b7280; }
+  .card { background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 1.5rem; margin-bottom: 1.25rem; }
+  .card h2 { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: #2563eb; margin-bottom: 1.25rem; }
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+  label.field-label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.4rem; color: #374151; }
+  .hint { font-size: 0.8rem; color: #6b7280; margin-bottom: 0.5rem; }
+  .mat-desc { font-size: 0.8rem; color: #4b5563; font-style: italic; margin-bottom: 0.75rem; margin-top: -0.25rem; display: block; }
+  .info-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 0.75rem; border-radius: 8px; font-size: 0.85rem; margin-top: 0.5rem; }
+  
+  input[type=text], input[type=email], input[type=number], textarea {
+    width: 100%; padding: 0.75rem; font-size: 1rem;
+    border: 1px solid #d1d5db; border-radius: 8px; background: #fafafa;
+    outline: none; font-family: inherit; color: #1a1a1a;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus { border-color: #2563eb; background: #fff; }
+  textarea { resize: vertical; min-height: 90px; }
+  input[type=number] { width: 100px; }
+  
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; }
+  .option input[type=radio] { width: 22px; height: 22px; accent-color: #2563eb; flex-shrink: 0; }
+  .option span { font-size: 1rem; font-weight: 500; color: #1f2937; }
+  
+  .mat-section { margin-top: 1rem; padding: 1rem; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; }
+  .mat-title { font-size: 0.9rem; font-weight: 600; color: #111827; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.6rem; }
+  .color-option { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; padding: 0.75rem 0.5rem; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; }
+  .color-option input { width: 20px; height: 20px; accent-color: #2563eb; flex-shrink: 0; }
+  .color-option span { font-size: 0.95rem; color: #374151; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.15); }
+  
+  .submit-btn {
+    width: 100%; padding: 1rem; background: #2563eb; color: #fff;
+    border: none; border-radius: 10px; font-size: 1.05rem; font-weight: 600;
+    cursor: pointer; margin-top: 0.5rem;
+    -webkit-appearance: none;
+  }
+  .submit-btn:hover { background: #1d4ed8; }
+  .required { color: #dc2626; }
+  
+  .summary { display: none; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 1.5rem; border-radius: 12px; margin-top: 1rem; }
+  .summary h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>3D Print Aanvraag</h1>
+    <p>Vul je wensen in. Na het versturen ontvang je een mail om je bestand aan te leveren.</p>
+  </header>
+
+  <form id="printForm" action="https://formspree.io/f/mbdegeja" method="POST" onsubmit="return validateForm(event)">
+    
+    <div class="card">
+      <h2>Jouw gegevens</h2>
+      <div class="field">
+        <label class="field-label" for="naam">Naam <span class="required">*</span></label>
+        <input type="text" name="Naam" id="naam" placeholder="Voor- en achternaam" required>
+      </div>
+      <div class="field">
+        <label class="field-label" for="email">E-mailadres <span class="required">*</span></label>
+        <input type="email" name="Email" id="email" placeholder="jouw@email.nl" required>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bestand type</h2>
+      <div class="field">
+        <label class="field-label">Welk bestandstype heb je? <span class="required">*</span></label>
+        <div class="options">
+          <label class="option"><input type="radio" name="Bestandstype" value="STL" required><span>STL bestand</span></label>
+          <label class="option"><input type="radio" name="Bestandstype" value="3MF"><span>3MF bestand</span></label>
+          <label class="option"><input type="radio" name="Bestandstype" value="Anders / Weet ik niet"><span>Anders / Weet ik niet</span></label>
+        </div>
+        
+        <div class="info-box">
+          ℹ️ <strong>Let op:</strong> Je kunt hier geen bestand uploaden. Nadat je dit formulier hebt verstuurd, stuur ik je handmatig een e-mail terug met de vraag om het bestand (STL/3MF) naar mij op te sturen.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Bestelling details</h2>
+      <div class="field">
+        <label class="field-label" for="aantal">Aantal stuks <span class="required">*</span></label>
+        <input type="number" name="Aantal" id="aantal" min="1" value="1" required>
+      </div>
+      
+      <div class="field">
+        <label class="field-label">Is het ontwerp al print-klaar? <span class="required">*</span></label>
+        <div class="options">
+          <label class="option"><input type="radio" name="Printklaar" value="Ja, print-klaar" required><span>Ja, het is print-klaar</span></label>
+          <label class="option"><input type="radio" name="Printklaar" value="Weet ik niet zeker"><span>Weet ik niet zeker</span></label>
+          <label class="option"><input type="radio" name="Printklaar" value="Nee, aanpassingen nodig"><span>Nee, heeft aanpassingen nodig</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Materiaal &amp; kleur <span class="required">*</span></h2>
+      <p class="hint" style="margin-bottom:1rem;">Kies hieronder één materiaal en de gewenste kleur (alles staat direct open):</p>
+      
+      <div class="mat-section">
+        <div class="mat-title">Optie 1: PLA (Klik op een kleur)</div>
+        <span class="mat-desc">⚠️ Niet waterbestendig en niet goed bestand tegen warmte en uv-licht.</span>
+        <div class="color-grid">
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Geel" required><div class="dot" style="background:#FFD700;"></div><span>Geel</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Brons"><div class="dot" style="background:#CD7F32;"></div><span>Brons</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Roze"><div class="dot" style="background:#FFB6C1;"></div><span>Roze</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Bruin"><div class="dot" style="background:#8B4513;"></div><span>Bruin</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Zwart"><div class="dot" style="background:#1a1a1a;"></div><span>Zwart</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Licht blauw"><div class="dot" style="background:#ADD8E6;"></div><span>Licht blauw</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Grijs"><div class="dot" style="background:#9E9E9E;"></div><span>Grijs</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Rood"><div class="dot" style="background:#DC143C;"></div><span>Rood</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Wit"><div class="dot" style="background:#ffffff;"></div><span>Wit</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Marmer wit"><div class="dot" style="background:#F5F5DC; background: repeating-linear-gradient(45deg,#f0f0f0,#f0f0f0 3px,#e0e0e0 3px,#e0e0e0 6px);"></div><span>Marmer wit</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Donker groen"><div class="dot" style="background:#1B5E20;"></div><span>D-groen</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Hout kleur"><div class="dot" style="background:#DEB887;"></div><span>Hout</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Donker blauw"><div class="dot" style="background:#0D1B6E;"></div><span>D-blauw</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Transparant blauw"><div class="dot" style="background:rgba(100,180,255,0.5); border: 1px dashed #64b4ff;"></div><span>Trans. blauw</span></label>
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PLA - Licht groen"><div class="dot" style="background:#90EE90;"></div><span>Licht groen</span></label>
+        </div>
+      </div>
+
+      <div class="mat-section" style="margin-top:1rem;">
+        <div class="mat-title">Optie 2: PETG</div>
+        <span class="mat-desc">💧 Waterbestendig en goed bestand tegen redelijke warmte en uv-licht.</span>
+        <div class="color-grid">
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="PETG - Zwart"><div class="dot" style="background:#1a1a1a;"></div><span>Zwart</span></label>
+        </div>
+      </div>
+
+      <div class="mat-section" style="margin-top:1rem;">
+        <div class="mat-title">Optie 3: TPU (Flexibel)</div>
+        <span class="mat-desc">Hier staat de beschrijving (zoals gewenst) nog prima zo.</span>
+        <div class="color-grid">
+          <label class="color-option"><input type="radio" name="Materiaal_En_Kleur" value="TPU - Grijs"><div class="dot" style="background:#9E9E9E;"></div><span>Grijs</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kwaliteit &amp; sterkte</h2>
+      <div class="field">
+        <label class="field-label">Hoe sterk moet het onderdeel zijn? <span class="required">*</span></label>
+        <div class="options">
+          <label class="option"><input type="radio" name="Kwaliteit" value="Decoratief" required><span>Decoratief — showpiece / zichtmodel</span></label>
+          <label class="option"><input type="radio" name="Kwaliteit" value="Normaal gebruik"><span>Normaal gebruik — functioneel</span></label>
+          <label class="option"><input type="radio" name="Kwaliteit" value="Stevig / technisch"><span>Stevig / technisch — zwaar belast</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Deadline</h2>
+      <div class="field">
+        <label class="field-label">Wanneer heb je het nodig?</label>
+        <div class="options">
+          <label class="option"><input type="radio" name="Deadline" value="Geen haast" onclick="document.getElementById('deadline-datum').style.display='none'"><span>Geen haast, wanneer het uitkomt</span></label>
+          <label class="option"><input type="radio" name="Deadline" value="Binnen een week" onclick="document.getElementById('deadline-datum').style.display='none'"><span>Binnen een week</span></label>
+          <label class="option"><input type="radio" name="Deadline" value="Zo snel mogelijk" onclick="document.getElementById('deadline-datum').style.display='none'"><span>Zo snel mogelijk</span></label>
+          <label class="option"><input type="radio" name="Deadline" value="Specifieke datum" onclick="document.getElementById('deadline-datum').style.display='block'"><span>Specifieke datum:</span></label>
+        </div>
+        <input type="text" name="Specifieke_Datum" id="deadline-datum" placeholder="Vul de datum in (bijv. 20 juni)" style="margin-top:0.6rem; display:none;">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Aanvullende opmerkingen</h2>
+      <div class="field">
+        <label class="field-label" for="opmerkingen">Overige wensen of informatie</label>
+        <textarea name="Opmerkingen" id="opmerkingen" placeholder="Laat hier weten wat ik verder moet weten…"></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="send-btn">Aanvraag versturen</button>
+  </form>
+
+  <div class="summary" id="summary">
+    <h2>✓ Aanvraag succesvol verstuurd!</h2>
+    <p style="font-size:0.95rem;color:#374151;margin-top:0.5rem;line-height:1.5;">Bedankt voor je formulier! Jouw aanvraag is verzonden via Formspree. Ik stuur je zo snel mogelijk een mailtje terug op het opgegeven e-mailadres met de vraag om het STL/3MF bestand naar mij door te sturen.</p>
+  </div>
+</div>
+
+<script>
+function validateForm(event) {
+  setTimeout(() => {
+    document.getElementById('printForm').style.display = 'none';
+    document.getElementById('summary').style.display = 'block';
+  }, 50);
+  return true;
+}
+</script>
+</body>
+</html>
